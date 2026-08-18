@@ -5,7 +5,7 @@ collections:
 roles:
 - src: "git+https://github.com/eclipse-slm/slm-ansible-role-inventory-helper"
   scm: git
-  version: 1.0.1
+  version: 1.0.3
   name: inventory_helper
 
 - src: "git+https://github.com/eclipse-slm/molecule_vsphere"
