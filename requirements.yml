@@ -1,19 +1,12 @@
 ---
-collections:
-  - name: community.hashi_vault
-
+# Only for the molecule tests (vSphere / OpenStack); not used by the ansible_service
 roles:
-- src: "git+https://github.com/eclipse-slm/slm-ansible-role-inventory-helper"
-  scm: git
-  version: 1.0.3
-  name: inventory_helper
+  - src: "git+https://github.com/eclipse-slm/molecule_vsphere"
+    scm: git
+    version: main
+    name: molecule_vsphere
 
-- src: "git+https://github.com/eclipse-slm/molecule_vsphere"
-  scm: git
-  version: main
-  name: molecule_vsphere
-
-- src: "git+https://github.com/FabOS-AI/molecule_openstack"
-  scm: git
-  version: main
-  name: molecule_openstack
+  - src: "git+https://github.com/FabOS-AI/molecule_openstack"
+    scm: git
+    version: main
+    name: molecule_openstack
