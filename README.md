@@ -26,7 +26,8 @@ and deploys / undeploys services described by a Docker Compose file on it.
 Parameters:
 
 * `service_id` (required for deploy, update, undeploy): id of the service instance, used as the Compose project name.
-* `docker_compose_file` (required for deploy, update): content of the Docker Compose file.
+* `docker_compose_file` (required for deploy, update): the Docker Compose file as a mapping (passed as `definition`
+  to `community.docker.docker_compose_v2`).
 * `slm_secrets.refs.docker_registry_<i>` (optional): `{address, username, password}` of each Docker registry to log in to.
 
 Supported deployment types: `DOCKER_CONTAINER`, `DOCKER_COMPOSE`. The playbooks target the inventory groups `ssh` and
@@ -70,7 +71,7 @@ Extra vars for deploy / update / undeploy (install and uninstall need none):
 ```yaml
 # vars.yml
 service_id: my-service
-docker_compose_file: |
+docker_compose_file:    # the Compose file as a YAML mapping, not as a string
   services:
     web:
       image: nginx:1.27
