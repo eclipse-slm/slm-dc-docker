@@ -1,26 +1,22 @@
 ---
-- name: "Create inventory with target host(s)"
+- name: "Check required variables"
   hosts: localhost
   connection: local
-  gather_facts: no
+  gather_facts: false
   tasks:
     - name: "Check required variables"
-      assert:
+      ansible.builtin.assert:
         that: item.name is defined
         fail_msg: "Missing variable '{{ item.name }}': {{ item.description }}"
       loop:
-        - { name: "service_id",             description: "Id of the service instance that should be removed." }
-
-    - name: Use inventory Helper to setup ansible inventory
-      ansible.builtin.include_role:
-        name: inventory_helper
+        - { name: "service_id", description: "Id of the service instance that should be removed." }
 
 - name: Undeploy container on docker host
-  hosts: all
-  gather_facts: yes
-  become: yes
+  hosts: ssh:winssh
+  gather_facts: true
+  become: true
   tasks:
     - name: "Include use - undeploy"
-      include_role:
+      ansible.builtin.include_role:
         name: "use"
         tasks_from: undeploy.yml
