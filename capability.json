@@ -1,4 +1,5 @@
 {
+  "id": "08c5b8de-5d4a-4116-a73f-1d1f616c7c70",
   "capabilityClass": "DeploymentCapability",
   "name": "Docker",
   "logo": "mdi-docker",
