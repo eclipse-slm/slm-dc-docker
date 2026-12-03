@@ -2,6 +2,7 @@
   "capabilityClass": "DeploymentCapability",
   "name": "Docker",
   "logo": "mdi-docker",
+  "playbookContract": "1.0",
   "type": [
     "SETUP",
     "DEPLOY"
@@ -10,9 +11,7 @@
     "INSTALL": {
       "actionClass": "AnsibleAction",
       "actionType": "INSTALL",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker",
-      "ref": "1.1.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:1.1.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:${capability.version}",
       "playbook": "install.yml",
       "skipable": true,
       "connectionTypes": [
@@ -23,9 +22,7 @@
     "UNINSTALL": {
       "actionClass": "AnsibleAction",
       "actionType": "UNINSTALL",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker",
-      "ref": "1.1.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:1.1.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:${capability.version}",
       "playbook": "uninstall.yml",
       "connectionTypes": [
         "ssh",
@@ -35,9 +32,7 @@
     "DEPLOY": {
       "actionClass": "AnsibleAction",
       "actionType": "DEPLOY",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker",
-      "ref": "1.1.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:1.1.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:${capability.version}",
       "playbook": "deploy.yml",
       "connectionTypes": [
         "ssh",
@@ -47,9 +42,7 @@
     "UNDEPLOY": {
       "actionClass": "AnsibleAction",
       "actionType": "UNDEPLOY",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker",
-      "ref": "1.1.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:1.1.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:${capability.version}",
       "playbook": "undeploy.yml",
       "connectionTypes": [
         "ssh",
@@ -59,9 +52,7 @@
     "UPDATE": {
       "actionClass": "AnsibleAction",
       "actionType": "UPDATE",
-      "repo": "https://github.com/eclipse-slm/slm-dc-docker",
-      "ref": "1.1.0",
-      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:1.1.0",
+      "image": "ghcr.io/eclipse-slm/ansible-ee-docker:${capability.version}",
       "playbook": "deploy.yml",
       "connectionTypes": [
         "ssh",
