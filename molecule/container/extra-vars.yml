@@ -1,0 +1,21 @@
+---
+# Extra vars of the test jobs, as the SLM passes them to deploy.yml / undeploy.yml: the id of the service instance (the
+# compose project name) and the compose file of the service offering (a web server with a named volume and an own
+# network, so undeploy has something to remove).
+service_id: 0c6d3a52-0000-4000-8000-00000000d0c4
+docker_compose_file:
+  services:
+    web:
+      image: busybox:1.37
+      command: ["sh", "-c", "echo molecule > /www/index.html && exec httpd -f -p 8080 -h /www"]
+      ports:
+        - "8080:8080"
+      restart: always
+      volumes:
+        - www:/www
+      networks:
+        - backend
+  volumes:
+    www: {}
+  networks:
+    backend: {}

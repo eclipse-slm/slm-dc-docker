@@ -1,0 +1,120 @@
+---
+# Runs deploy.yml and undeploy.yml (the DEPLOY and UNDEPLOY actions) with the compose stack of extra-vars.yml and
+# uninstall.yml (the UNINSTALL action) and verifies the state after each of them.
+- name: Deploy
+  ansible.builtin.import_playbook: ../../deploy.yml
+
+- name: Verify deploy
+  hosts: ssh
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read the containers of the compose project
+      ansible.builtin.command: >-
+        docker ps --filter label=com.docker.compose.project={{ service_id }}
+        --format '{{ '{{' }}.Names{{ '}}' }} {{ '{{' }}.State{{ '}}' }}'
+      register: project_containers
+      changed_when: false
+
+    - name: The container of the service runs
+      ansible.builtin.assert:
+        that:
+          - project_containers.stdout_lines | length == 1
+          - project_containers.stdout is search(' running$')
+        fail_msg: "{{ project_containers.stdout_lines }}"
+
+    - name: The service answers on the published port
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/
+        return_content: true
+      register: web
+      until: web.status == 200
+      retries: 15
+      delay: 2
+
+    - name: The service returns its content
+      ansible.builtin.assert:
+        that: web.content | trim == "molecule"
+
+    - name: Volume and network of the project exist
+      ansible.builtin.command: "docker {{ item }} inspect {{ service_id }}_{{ 'www' if item == 'volume' else 'backend' }}"
+      loop: [volume, network]
+      changed_when: false
+
+- name: Undeploy
+  ansible.builtin.import_playbook: ../../undeploy.yml
+
+- name: Verify undeploy
+  hosts: ssh
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read the containers of the compose project
+      ansible.builtin.command: docker ps -a -q --filter label=com.docker.compose.project={{ service_id }}
+      register: project_containers
+      changed_when: false
+
+    - name: The containers of the project are removed
+      ansible.builtin.assert:
+        that: project_containers.stdout_lines | length == 0
+        fail_msg: "{{ project_containers.stdout_lines }}"
+
+    - name: Read volume and network of the project
+      ansible.builtin.command: "docker {{ item }} inspect {{ service_id }}_{{ 'www' if item == 'volume' else 'backend' }}"
+      loop: [volume, network]
+      register: project_resources
+      changed_when: false
+      failed_when: false
+
+    - name: Volume and network of the project are removed
+      ansible.builtin.assert:
+        that: project_resources.results | selectattr('rc', 'equalto', 0) | list | length == 0
+        fail_msg: "still present: {{ project_resources.results | selectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+
+    - name: Port 8080 is closed
+      ansible.builtin.wait_for:
+        port: 8080
+        state: stopped
+        timeout: 30
+
+- name: Uninstall
+  ansible.builtin.import_playbook: ../../uninstall.yml
+
+- name: Verify uninstall
+  hosts: ssh
+  gather_facts: true
+  become: true
+  tasks:
+    - name: Read the installed packages
+      ansible.builtin.package_facts:
+
+    - name: docker-ce, docker-ce-cli and containerd.io are removed
+      ansible.builtin.assert:
+        that: ansible_facts.packages.keys() | intersect(['docker-ce', 'docker-ce-cli', 'containerd.io']) | length == 0
+        fail_msg: "still installed: {{ ansible_facts.packages.keys() | intersect(['docker-ce', 'docker-ce-cli', 'containerd.io']) }}"
+
+    - name: Read the Docker package repository files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/apt/sources.list.d/docker.sources
+        - /etc/apt/sources.list.d/docker.list
+      register: docker_repo_files
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: The Docker apt repository is removed (Debian family)
+      ansible.builtin.assert:
+        that: docker_repo_files.results | selectattr('stat.exists') | list | length == 0
+        fail_msg: "still present: {{ docker_repo_files.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+      when: ansible_facts['os_family'] == "Debian"
+
+    - name: Look for a running dockerd (no procps in the minimal EL images)
+      ansible.builtin.shell: grep -lx dockerd /proc/[0-9]*/comm
+      register: dockerd_process
+      changed_when: false
+      failed_when: dockerd_process.rc not in [0, 1]
+
+    - name: The Docker daemon is stopped
+      ansible.builtin.assert:
+        that: dockerd_process.rc == 1
+        fail_msg: "dockerd still runs: {{ dockerd_process.stdout_lines }}"
