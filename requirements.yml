@@ -6,7 +6,8 @@ roles:
     version: main
     name: molecule_vsphere
 
+  # name as used by roles/use/molecule/default/create-os.yml / destroy-os.yml (Galaxy name of the role)
   - src: "git+https://github.com/FabOS-AI/molecule_openstack"
     scm: git
     version: main
-    name: molecule_openstack
+    name: ipa-big.molecule_openstack
