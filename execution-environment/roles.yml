@@ -2,7 +2,7 @@
 roles:
   - src: git+https://github.com/eclipse-slm/slm-ansible-role-docker
     scm: git
-    version: 1.0.9
+    version: 1.0.10
     name: docker
   - src: git+https://github.com/eclipse-slm/slm-ansible-role-python
     scm: git
