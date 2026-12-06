@@ -9,7 +9,7 @@
   tasks:
     - name: "Check required variables"
       ansible.builtin.assert:
-        that: item.name is defined
+        that: "item.name in query('ansible.builtin.varnames', '^' ~ item.name ~ '$')"
         fail_msg: "Missing variable '{{ item.name }}': {{ item.description }}"
       loop:
         - { name: "service_id",          description: "Id of the service instance that will be deployed." }
@@ -35,7 +35,7 @@
         password: "{{ item.password }}"
         reauthorize: true
       loop: "{{ docker_registries }}"
-      when: ansible_os_family != "Windows"
+      when: ansible_facts['os_family'] != "Windows"
       no_log: true
 
     - name: "Include use - deploy"
@@ -48,5 +48,5 @@
         registry: "{{ item.address }}"
         state: absent
       loop: "{{ docker_registries }}"
-      when: ansible_os_family != "Windows"
+      when: ansible_facts['os_family'] != "Windows"
       no_log: true
