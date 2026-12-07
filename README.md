@@ -6,7 +6,7 @@ and deploys / undeploys services described by a Docker Compose file on it.
 ## Description
 
 * **Install / uninstall** use the role [`docker`](https://github.com/eclipse-slm/slm-ansible-role-docker) (version
-  1.0.7, see `roles/requirements.yml`). It installs Docker from the official Docker repositories on Ubuntu, Debian,
+  1.0.11, see `roles/requirements.yml`). It installs Docker from the official Docker repositories on Ubuntu, Debian,
   Raspbian and CentOS, and Docker Desktop (with WSL / Hyper-V / Containers features, Windows containers) on Windows 10;
   other distributions are rejected. Uninstall removes Docker again.
 * **Deploy / update** run the role `use` of this repository: the Compose file is started as Compose project
