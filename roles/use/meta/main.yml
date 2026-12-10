@@ -21,7 +21,6 @@ galaxy_info:
     - 24.04
   - name: Debian
     versions:
-    - 11
     - 12
     - 13
   - name: Raspbian
