@@ -7,3 +7,9 @@
     - name: "Include docker - install"
       ansible.builtin.include_role:
         name: "docker"
+
+    - name: "Include use - check Docker Compose version"
+      ansible.builtin.include_role:
+        name: "use"
+        tasks_from: check_compose_version.yml
+      when: ansible_facts['os_family'] != "Windows"

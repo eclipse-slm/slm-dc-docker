@@ -1,0 +1,23 @@
+---
+# Aborts with a clear message if `docker compose` on the target is missing or older than docker_compose_min_version
+# (Linux only; the Windows path calls `docker compose` directly and does not use community.docker.docker_compose_v2).
+- name: "Get Docker Compose version"
+  ansible.builtin.command: docker compose version --short
+  register: docker_compose_version_result
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "Check Docker Compose version"
+  ansible.builtin.assert:
+    that:
+      - docker_compose_version_result.rc == 0
+      - >-
+        (docker_compose_version_result.stdout | trim | regex_replace('^v', '') | regex_replace('[-+].*$', ''))
+        is version(docker_compose_min_version, '>=')
+    fail_msg: >-
+      Docker Compose {{ docker_compose_min_version }} or newer is required on the target
+      ({{ 'found: ' ~ (docker_compose_version_result.stdout | trim) if docker_compose_version_result.rc == 0
+         else 'the docker compose plugin is not installed' }}).
+      Update the docker-compose-plugin package (or Docker) on the host and retry.
+    quiet: true

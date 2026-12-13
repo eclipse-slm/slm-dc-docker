@@ -13,6 +13,10 @@ and deploys / undeploys services described by a Docker Compose file on it.
   `<service_id>` (`community.docker.docker_compose_v2` on Linux, `docker compose up -d` in `%TEMP%\<service_id>` on
   Windows). Before, the playbook logs in to the Docker registries given as secret references and logs out afterwards
   (Linux only).
+* **Docker Compose >= 2.18.0** (plugin `docker compose`) is required on Linux targets, because
+  `community.docker.docker_compose_v2` needs it (variable `docker_compose_min_version` of the role `use`). `install.yml`
+  does not touch an existing Docker, so after the installation and before every deploy the version is checked and the
+  playbook aborts with a clear message if the plugin is missing or older (update the `docker-compose-plugin` package).
 * **Undeploy** removes all containers of the Compose project `<service_id>` together with their volumes and networks.
 
 | Action | Playbook | Connection | Parameters |
